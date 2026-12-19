@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Golden Hour — Track Your Patient</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap">
+<meta name="claude:search" content="Golden Hour family tracking page. A relative sees the patient's ambulance live: minutes to arrive, distance, which hospital it is going to, and five simple steps from ambulance on the way to patient with the doctors. Large text, works on a phone, English, Hindi and Marathi, with a button to call the ambulance driver.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f8f6;--bg2:#fbf7f1;--p:#ffffff;--b:#dce8e4;--t:#24413f;--m:#6a8582;--c:#2a9d8f;--g:#3a9f6e;--r:#d9534f;--au:#c8923a;--on:#ffffff;--okbg:#eaf7f0;--sh:0 .2rem 1rem #2a4a4614;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1d;--bg2:#141f22;--p:#1a272b;--b:#2a3b40;--t:#eaf3f1;--m:#9bb3af;--c:#4ec3b2;--g:#5cc796;--au:#e0b15a;--on:#06302b;--okbg:#173028;--sh:0 .2rem 1rem #00000040}}
+*{box-sizing:border-box}html{font-size:clamp(8px,min(2.1vh,3.4vw),18px)}
+html,body{height:100%;margin:0;overflow:hidden;background:linear-gradient(180deg,var(--bg2),var(--bg));color:var(--t);font:1rem/1.4 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+#app{max-width:34rem;margin:0 auto;height:100%;overflow:hidden;padding:.7rem;display:flex;flex-direction:column;gap:.6rem}
+.cols,.colL,.colR{display:contents}
+@media (min-width:700px) and (min-aspect-ratio:5/4){html{font-size:clamp(8px,min(2.1vh,1.35vw),18px)}#app{max-width:72rem}.cols{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;align-content:start}.colL,.colR{display:flex;flex-direction:column;gap:.7rem}}
+.card{background:var(--p);border:0;border-radius:1.2rem;padding:.9rem 1.1rem;box-shadow:var(--sh)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.6rem}.mut{color:var(--m)}.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.top{display:flex;align-items:center;gap:.6rem}.logo{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--c);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:.8rem}.top b{letter-spacing:.1em;color:var(--t);flex:1}
+.lang button{background:none;border:1px solid var(--b);color:var(--m);padding:.25rem .55rem;font:inherit;font-size:.85rem;cursor:pointer}.lang button:first-child{border-radius:.4rem 0 0 .4rem}.lang button:last-child{border-radius:0 .4rem .4rem 0}.lang .on{background:var(--c);color:var(--on);border-color:var(--c)}
+.who{font-size:1.25rem;font-weight:800}.type{color:var(--m);font-size:1rem}
+.head{font-size:1.55rem;font-weight:800;line-height:1.15;margin-bottom:.2rem}.sub{color:var(--m)}
+.eta{font-size:4rem;font-weight:800;line-height:1;color:var(--c)}.eta small{font-size:1.2rem;color:var(--m);font-weight:600}
+.live{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--m)}.live i{width:.55rem;height:.55rem;border-radius:50%;background:var(--g);animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}
+.route{display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--m);margin-top:.7rem}.rt{flex:1;height:.5rem;background:var(--b);border-radius:9px;position:relative}.rt i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .6s}.rt u{position:absolute;top:50%;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--c);border:3px solid var(--p);transform:translate(-50%,-50%);box-shadow:0 .1rem .5rem #2a9d8f77;transition:left .6s}
+.steps div{display:flex;align-items:center;gap:.7rem;padding:.3rem 0;color:var(--m)}.steps b{width:1.6rem;height:1.6rem;border-radius:50%;border:2px solid var(--b);display:grid;place-items:center;font-size:.85rem;flex:none}
+.steps .d{color:var(--t)}.steps .d b{background:var(--g);border-color:var(--g);color:var(--on)}.steps .n{color:var(--t);font-weight:800}.steps .n b{border-color:var(--c);color:var(--c);animation:pu 1.4s infinite}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 #2a9d8f66}50%{box-shadow:0 0 0 .45rem #2a9d8f00}}
+.act{display:flex;gap:.6rem}.btn{flex:1;text-align:center;text-decoration:none;background:var(--p);border:0;box-shadow:var(--sh);color:var(--t);border-radius:1rem;padding:.85rem .6rem;font:inherit;font-weight:800;cursor:pointer}.call{background:var(--c);color:var(--on)}
+.ok{background:var(--okbg)}.foot{font-size:.75rem;color:var(--m);text-align:center;padding-bottom:.4rem}.foot button{background:none;border:1px solid var(--b);color:var(--m);border-radius:.3rem;padding:.1rem .5rem;font:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--p);border:1px solid var(--au);padding:.5rem 1rem;border-radius:.6rem}
+</style></head><body><div id="app"></div>
+<script>
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TX={
+en:{h:['Ambulance is on the way','Hospital has confirmed','Hospital is getting ready','Ambulance has reached the hospital','Your patient is with the doctors'],
+s:['Waiting for the hospital to confirm.','A bed and doctors are being arranged.','Doctors and equipment are being prepared for your patient.','Please go to the Emergency Entrance.','Hospital staff will speak to you at the Emergency desk.'],
+st:['Ambulance on the way','Hospital confirmed','Hospital getting ready','Ambulance arrived','With the doctors'],types:['Suspected heart attack','Road accident','Suspected stroke','Breathing difficulty'],
+title:'Track your patient',nophone:'Number will be shared by the crew',arr:'Arrives in',min:'min',gate:'Arrived',away:'km away',to:'Going to',pat:'Patient',live:'Live location',code:'Tracking code',call:'Call ambulance driver',share:'Share tracking link',copied:'Link copied',nocopy:'Copy the page address from your browser',demo:'Demo journey with simulated data',replay:'Replay',wait:'Hospital not confirmed yet'},
+hi:{h:['एम्बुलेंस रास्ते में है','अस्पताल ने पुष्टि कर दी है','अस्पताल तैयारी कर रहा है','एम्बुलेंस अस्पताल पहुँच गई है','आपका मरीज़ डॉक्टरों के पास है'],
+s:['अस्पताल की पुष्टि का इंतज़ार है।','बिस्तर और डॉक्टरों की व्यवस्था हो रही है।','आपके मरीज़ के लिए डॉक्टर और उपकरण तैयार हो रहे हैं।','कृपया इमरजेंसी गेट पर जाएँ।','अस्पताल का स्टाफ इमरजेंसी डेस्क पर आपसे बात करेगा।'],
+st:['एम्बुलेंस रास्ते में','अस्पताल ने पुष्टि की','अस्पताल तैयारी में','एम्बुलेंस पहुँची','डॉक्टरों के पास'],types:['संदिग्ध हार्ट अटैक','सड़क दुर्घटना','संदिग्ध स्ट्रोक','साँस लेने में तकलीफ़'],
+title:'अपने मरीज़ को ट्रैक करें',nophone:'नंबर क्रू द्वारा साझा किया जाएगा',arr:'पहुँचने में',min:'मिनट',gate:'पहुँच गई',away:'किमी दूर',to:'जा रही है',pat:'मरीज़',live:'लाइव लोकेशन',code:'ट्रैकिंग कोड',call:'एम्बुलेंस ड्राइवर को कॉल करें',share:'ट्रैकिंग लिंक साझा करें',copied:'लिंक कॉपी हुई',nocopy:'ब्राउज़र से पेज का पता कॉपी करें',demo:'डेमो यात्रा (नकली डेटा)',replay:'फिर चलाएँ',wait:'अस्पताल की पुष्टि अभी नहीं हुई'},
+mr:{h:['रुग्णवाहिका वाटेत आहे','रुग्णालयाने पुष्टी केली आहे','रुग्णालय तयारी करत आहे','रुग्णवाहिका रुग्णालयात पोहोचली आहे','तुमचा रुग्ण डॉक्टरांकडे आहे'],
+s:['रुग्णालयाच्या पुष्टीची प्रतीक्षा आहे.','खाट आणि डॉक्टरांची व्यवस्था केली जात आहे.','तुमच्या रुग्णासाठी डॉक्टर आणि उपकरणे तयार केली जात आहेत.','कृपया इमर्जन्सी प्रवेशद्वाराकडे जा.','रुग्णालयाचे कर्मचारी इमर्जन्सी डेस्कवर तुमच्याशी बोलतील.'],
+st:['रुग्णवाहिका वाटेत','रुग्णालयाची पुष्टी','रुग्णालय तयारीत','रुग्णवाहिका पोहोचली','डॉक्टरांकडे'],types:['संशयित हृदयविकाराचा झटका','रस्ते अपघात','संशयित स्ट्रोक','श्वास घेण्यास त्रास'],
+title:'तुमच्या रुग्णाला ट्रॅक करा',nophone:'क्रमांक क्रूकडून शेअर केला जाईल',arr:'पोहोचण्यास',min:'मिनिटे',gate:'पोहोचली',away:'किमी अंतरावर',to:'जात आहे',pat:'रुग्ण',live:'लाइव्ह लोकेशन',code:'ट्रॅकिंग कोड',call:'रुग्णवाहिका चालकाला कॉल करा',share:'ट्रॅकिंग लिंक शेअर करा',copied:'लिंक कॉपी झाली',nocopy:'ब्राउझरमधून पेजचा पत्ता कॉपी करा',demo:'डेमो प्रवास (नकली डेटा)',replay:'पुन्हा चालवा',wait:'रुग्णालयाची पुष्टी अजून झालेली नाही'}};
+let L='en',T0=Date.now(),TOAST='',tt;
+/* The shared emergency record this page renders. In production it arrives from the Golden Hour backend (ambulance GPS + hospital status).
+   Replace simulate() with real updates: set REC.phase (0-4), REC.amb.d (km to hospital) and REC.hospital.confirmed. */
+const REC={id:'GH-1024',patient:{name:'Arjun Mehra',age:58},type:0,amb:{id:'AMB-07',pickup:'Andheri East',d0:13.5,d:13.5,phone:''},hospital:{name:'KEM Hospital, Parel',confirmed:false},phase:0};
+function simulate(){const t=(Date.now()-T0)/1000;if(t>130){T0=Date.now();return simulate()}REC.amb.d=Math.max(0,REC.amb.d0*(1-t/85));REC.hospital.confirmed=t>=12;REC.phase=t<12?0:t<24?1:REC.amb.d>0?2:t<95?3:4}
+const eta=d=>d<=.3?0:Math.max(1,Math.ceil(d/25*60));
+function render(){const R=REC,x=TX[L],ph=R.phase,pr=Math.min(100,(1-R.amb.d/R.amb.d0)*100),e=eta(R.amb.d);
+const stepIdx=ph===0?0:ph===1?1:ph===2?2:ph===3?3:4,col=ph>=3?'var(--g)':'var(--c)';
+$('#app').innerHTML=`<div class=top><div class=logo>GH</div><b>GOLDEN HOUR</b><span class=lang>${['en','hi','mr'].map(k=>`<button class="${k===L?'on':''}" data-l=${k}>${{en:'EN',hi:'हिं',mr:'मरा'}[k]}</button>`).join('')}</span></div>
+<div class=cols><div class=colL><div class=card><div class=row><span style="font-weight:800;color:var(--c)">${x.title}</span><span class="mono mut">${x.code}: ${R.id}</span></div><div class=who>${esc(R.patient.name)}, ${R.patient.age}</div><div class=type>${x.types[R.type]}</div></div>
+<div class="card ${ph>=3?'ok':''}"><div class=head style="color:${col}">${x.h[stepIdx]}</div><div class=sub>${x.s[stepIdx]}</div>
+${ph<3?`<div class=row style="margin-top:.7rem;align-items:flex-end"><div><div class=mut>${x.arr}</div><div class=eta>${e}<small> ${x.min}</small></div></div><div style="text-align:right"><b class=mono style="font-size:1.3rem">${R.amb.d.toFixed(1)}</b> <span class=mut>${x.away}</span><br><span class=live><i></i>${x.live}</span></div></div>`:''}
+<div class=route><span>${esc(R.amb.pickup)}</span><div class=rt><i style="width:${pr}%"></i><u style="left:${pr}%"></u></div><span>🏥</span></div></div>
+<div class=card><div class=mut style="font-size:.85rem">${x.to}</div><div class=who style="font-size:1.1rem">${esc(R.hospital.name)}</div><div style="color:${R.hospital.confirmed?'var(--g)':'var(--m)'}">${R.hospital.confirmed?'✓ '+x.st[1]:x.wait}</div></div>
+</div><div class=colR><div class="card steps">${x.st.map((s,i)=>`<div class="${i<stepIdx||(i===4&&ph===4)?'d':i===stepIdx?'n':''}"><b>${i<stepIdx||(i===4&&ph===4)?'✓':i+1}</b>${s}</div>`).join('')}</div>
+<div class=act>${R.amb.phone?`<a class="btn call" href="tel:${R.amb.phone.replace(/[^+\d]/g,'')}">${x.call}<small class=mono style="display:block;font-weight:600;color:var(--on);opacity:.9">${esc(R.amb.phone)}</small></a>`:`<button class="btn call" disabled style="opacity:.6;cursor:not-allowed">${x.call}<small style="display:block;font-weight:600;color:var(--on)">${x.nophone}</small></button>`}<button class=btn data-share>${x.share}</button></div>
+</div></div>${TOAST?`<div class=toast>${esc(TOAST)}</div>`:''}`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.l){L=b.dataset.l;render()}
+if(b.dataset.replay!==undefined){T0=Date.now();render()}
+if(b.dataset.share!==undefined){const done=ok=>{TOAST=TX[L][ok?'copied':'nocopy'];clearTimeout(tt);tt=setTimeout(()=>{TOAST='';render()},2500);render()};try{navigator.clipboard.writeText(location.href).then(()=>done(1),()=>done(0))}catch(e){done(0)}}});
+setInterval(()=>{simulate();render()},1000);simulate();render();
+</script></body></html>

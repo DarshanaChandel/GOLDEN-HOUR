@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Hour Driver · Mumbai</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0c141d;--card:#15212e;--line:#263647;--amb:#ffb020;--ok:#2ed28a;--bad:#ff5d5d;--blue:#4aa8ff;--t:#eaf1f7;--m:#8ea3b5}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:var(--t);background:#0f1a26;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+button{cursor:pointer;min-height:40px}button:hover{border-color:var(--amb)}button.pri{background:var(--amb);color:#1a1200;border-color:var(--amb);font-weight:700}button.ok{background:var(--ok);color:#00170d;border-color:var(--ok);font-weight:700}button.bad{background:#3a1a1f;border-color:var(--bad)}button.on{border-color:var(--amb);color:var(--amb)}
+input,select{width:100%}label{display:block;color:var(--m);font-size:12px;margin:10px 0 4px}
+#login{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 30% 20%,#17283a,#0a1017);display:flex;align-items:center;justify-content:center;padding:16px}
+.lg{width:380px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}.lg h1{margin:0 0 2px;font-size:24px}.lg p{margin:0 0 8px;color:var(--m)}
+.lg button.pri{width:100%;margin-top:18px;min-height:46px}.lk{background:none;border:0;color:var(--blue);padding:8px 0;min-height:0}#err{color:var(--bad);min-height:20px;margin-top:8px}
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}header b{font-size:17px;margin-right:auto}
+.pill{padding:4px 10px;border-radius:99px;background:#0f1a26;border:1px solid var(--line)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr 360px;gap:10px;padding:10px}
+aside{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.c h2{margin:0 0 8px;font-size:13px;color:var(--m);font-weight:600}
+#map{border-radius:12px;border:1px solid var(--line);min-height:360px;position:relative}.lowz .lbl{display:none}
+.hm{font-size:20px;line-height:1}.lbl{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:600;background:#0c141dd9;color:#fff;padding:1px 6px;border-radius:5px;margin-bottom:2px;pointer-events:none}
+.row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.m{color:var(--m)}.ok{color:var(--ok)}.bad{color:var(--bad)}.am{color:var(--amb)}
+.turn{display:flex;gap:14px;align-items:center}.arr{font-size:60px;line-height:1;color:var(--amb);width:70px;text-align:center}.dist{font-size:38px;font-weight:700}
+.chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#223447;margin:2px 3px 0 0}.chip.g{background:#12402e;color:var(--ok)}.chip.r{background:#44202a;color:var(--bad)}
+.hos{padding:8px 0;border-top:1px solid var(--line)}.hos.sel{background:#1c2f42;margin:0 -6px;padding:8px 6px;border-radius:8px}
+#msgs{height:170px;overflow:auto;background:#0f1a26;border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}#msgs div{margin-bottom:6px;white-space:pre-wrap}.u{color:var(--amb)}
+.qs button{font-size:12px;padding:4px 8px;min-height:0;margin:0 4px 4px 0}
+#bn{display:none;background:#4a1e24;color:#fff;text-align:center;padding:6px}#modal{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center}
+@media(max-width:1000px){body{height:auto}main{grid-template-columns:1fr}#map{height:440px;order:-1}}
+</style></head><body>
+<div id="login"><div class="lg"><h1>Golden Hour Driver</h1><p>Mumbai emergency response</p>
+<div id="f1"><label>Driver ID or mobile number</label><input id="uid" placeholder="e.g. 9876543210" autocomplete="username">
+<label>Password or demo PIN</label><input id="pin" type="password" placeholder="Demo PIN: 1234" autocomplete="current-password">
+<label>Ambulance registration number</label><input id="reg" placeholder="MH 01 AB 1234">
+<div id="err"></div><button class="pri" id="go">Log in</button><button class="lk" id="fg">Forgot password?</button></div>
+<div id="f2" style="display:none"><label>Registered mobile number</label><input id="fm" placeholder="10-digit mobile number"><div id="fmsg" class="m" style="margin-top:8px"></div>
+<button class="pri" id="sendr">Send reset code</button><button class="lk" id="bk">Back to log in</button></div></div></div>
+<div id="bn">You are offline. Navigation continues on the saved route and will resync when the network returns.</div>
+<header><b>Golden Hour <span class="am">Driver</span></b><span class="pill" id="who"></span><span class="pill" id="st">Available</span><span class="pill" id="clk"></span>
+<button id="bvoice">Voice: off</button><button id="bsiren">Siren: off</button><button id="bmap">Night map</button><button id="bcfg">Settings</button><a href="tel:108"><button class="bad">Call 108</button></a><button id="blog">Log out</button></header>
+<main><aside>
+<div class="c"><h2>Emergency</h2><div id="em"></div></div>
+<div class="c"><h2>Live updates</h2><div id="log" style="max-height:150px;overflow:auto"></div></div>
+<div class="c"><h2>Queries: driver and companion</h2><div id="msgs"></div><div class="qs"></div>
+<div style="display:flex;gap:6px"><input id="q" placeholder="Ask about protocol, route, hospital"><button class="pri" id="ask">Send</button></div></div>
+</aside><div id="map"></div><aside>
+<div class="c"><div class="turn"><div class="arr" id="arr">⬆</div><div><div class="dist" id="td">--</div><div id="ti" style="font-weight:600">Waiting for a call</div></div></div>
+<div class="row" style="margin-top:10px"><span class="m">Now on</span><b id="road">--</b></div><div class="row"><span class="m">Then</span><span id="then">--</span></div>
+<div class="row"><span class="m">ETA / remaining</span><b id="eta">--</b></div><div class="row"><span class="m">Speed</span><b id="spd">0 km/h</b></div>
+<div style="display:flex;gap:6px;margin-top:8px"><button id="rec">Recenter</button><button id="reroute">Reroute</button></div></div>
+<div class="c"><h2>Traffic</h2><div id="tr" class="ok">Clear on your route</div><div style="display:flex;gap:6px;margin-top:8px"><button id="bgc">Request green corridor</button><button id="brain">Monsoon: off</button></div>
+<div class="m" style="font-size:12px;margin-top:6px">Congestion zones use time of day and simulated monsoon. Add a TomTom key in Settings for live traffic tiles.</div></div>
+<div class="c"><h2>Mumbai hospitals</h2><select id="flt"><option value="">All specialities</option><option value="c">Cardiac</option><option value="n">Neuro / stroke</option><option value="t">Trauma</option><option value="o">Obstetric</option><option value="b">Burns</option><option value="p">Paediatric</option></select><div id="hl"></div></div>
+</aside></main>
+<div id="modal"><div class="lg"><h1 style="font-size:20px">Settings</h1><label>AI provider</label><select id="prov"><option value="gemini">Google Gemini</option><option value="grok">xAI Grok</option></select>
+<label>AI API key (saved only in this browser)</label><input id="key" type="password"><label>Model</label><input id="model"><label>TomTom key for live traffic (optional)</label><input id="ttk" type="password">
+<button class="pri" id="svc">Save</button></div></div>
+<script>
+const $=s=>document.querySelector(s),SIM=4,CASE={c:["Cardiac arrest","Adult collapsed, not breathing"],n:["Stroke","Adult with face droop, slurred speech"],t:["Major trauma","Road accident, heavy bleeding"],o:["Obstetric emergency","Pregnant, labour pains, 36 weeks"],b:["Burns","Kitchen fire, burns on arms"]},SP={c:"Cardiac",n:"Neuro",t:"Trauma",o:"Obstetric",p:"Paediatric",b:"Burns"};
+const HS=[["KEM Hospital","Parel",19.0022,72.8420,"cntob"],["Sion Hospital (LTMG)","Sion",19.0367,72.8601,"cntobp"],["Nair Hospital","Mumbai Central",18.9716,72.8222,"cntob"],["JJ Hospital","Byculla",18.9633,72.8338,"cntb"],["GT Hospital","Fort",18.9400,72.8340,"tp"],["St George Hospital","Fort",18.9400,72.8350,"tb"],["Bombay Hospital","Marine Lines",18.9440,72.8290,"cnto"],["Saifee Hospital","Charni Road",18.9545,72.8147,"cnt"],["Breach Candy Hospital","Cumballa Hill",18.9715,72.8049,"co"],["Wockhardt Hospital","Mumbai Central",18.9740,72.8233,"cn"],["Global Hospital","Parel",19.0030,72.8430,"cnop"],["Hinduja Hospital","Mahim",19.0330,72.8397,"cntp"],["Lilavati Hospital","Bandra",19.0509,72.8294,"cnto"],["Bhabha Hospital","Bandra",19.0630,72.8370,"to"],["Holy Family Hospital","Bandra",19.0560,72.8350,"op"],["Bhabha Hospital","Kurla",19.0690,72.8790,"to"],["Zen Hospital","Chembur",19.0600,72.9000,"cn"],["Rajawadi Hospital","Ghatkopar",19.0809,72.9005,"tob"],["Nanavati Hospital","Vile Parle",19.0960,72.8400,"cntop"],["Cooper Hospital","Juhu",19.1078,72.8367,"tob"],["Criticare Hospital","Juhu",19.1010,72.8280,"c"],["Kokilaben Hospital","Andheri West",19.1310,72.8250,"cntobp"],["Seven Hills Hospital","Andheri East",19.1150,72.8710,"cnto"],["Hiranandani Hospital","Powai",19.1198,72.9184,"cop"],["Fortis Hospital","Mulund",19.1626,72.9427,"cntp"],["Bhagwati Hospital","Borivali",19.2330,72.8560,"to"],["Shatabdi Hospital","Kandivali",19.2054,72.8478,"tob"],["Jupiter Hospital","Thane",19.2100,72.9720,"cntop"],["Apollo Hospital","Navi Mumbai",19.0213,73.0300,"cntop"]].map(([n,a,lat,lng,s],i)=>({i,n,a,lat,lng,s,feed:i%7!=3,...bed()}));
+function bed(){const r=(a,b)=>Math.floor(a+Math.random()*(b-a+1));return{icu:r(0,6),er:r(5,40),vent:r(0,5),blood:Math.random()>.2,doc:Math.random()>.15}}
+const PICK=[["Kurla West, near LBS Marg",19.0726,72.8795],["Andheri East, MIDC",19.1190,72.8740],["Bhandup West",19.1450,72.9380],["Borivali East, National Park gate",19.2290,72.8700],["Vashi, Sector 17",19.0770,72.9990],["Chembur, Diamond Garden",19.0620,72.9000],["Dadar West, Shivaji Park",19.0270,72.8380],["Worli Naka",19.0140,72.8180]];
+const ZN=[["LBS Marg, Kurla",19.0726,72.8845,1.3,.8],["Eastern Express Hwy, Sion",19.0430,72.8620,1.5,.7],["JVLR, Powai",19.1200,72.8960,1.4,.6],["Western Express Hwy, Andheri",19.1130,72.8560,1.4,.7],["Dadar TT",19.0190,72.8440,1,.6],["Vashi creek bridge",19.0650,72.9970,1.5,.6],["Kalanagar Junction",19.0660,72.8690,1,.7],["Hindmata (flooding)",19.0070,72.8400,.8,1,1]].map(([n,lat,lng,r,b,f])=>({n,lat,lng,r,b,f}));
+let D={ph:"idle",pos:[19.0178,72.8478],geo:[],cum:[],steps:[],scum:[],d:0,total:0,speed:0,follow:true,rain:false,voice:false,clear:false,hd:0,sp:{}},dest=null,cs=null,user="",night=false,siren=null,said="";
+const dist=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])*r/2),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000};
+const peak=()=>{const h=new Date().getHours();return(h>=8&&h<11)||(h>=17&&h<21)};
+const sev=z=>z.f?(D.rain?1:0):z.b*(peak()?1:.45);
+const zoneAt=(p,m=0)=>ZN.filter(z=>sev(z)>.3&&dist(p,[z.lat,z.lng])<z.r*1000+m).sort((a,b)=>sev(b)-sev(a))[0];
+const log=t=>{const e=document.createElement("div");e.textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"  "+t;$("#log").prepend(e)};
+const say=t=>{if(D.voice&&speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}};
+async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{return await(await fetch(u,{signal:c.signal})).json()}finally{clearTimeout(t)}}
+// login
+const bad=m=>$("#err").textContent=m;
+$("#go").onclick=()=>{const u=$("#uid").value.trim(),p=$("#pin").value,r=$("#reg").value.trim().toUpperCase().replace(/[\s-]/g,"");
+ if(!/^(\d{10}|[A-Za-z0-9]{4,12})$/.test(u))return bad("Enter a driver ID or 10-digit mobile number.");
+ if(p!="1234")return bad("Wrong password or PIN. Demo PIN is 1234.");
+ if(!/^[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{4}$/.test(r))return bad("Enter a registration number like MH 01 AB 1234.");
+ user=u;$("#who").textContent=`Driver ${u} · ${r.replace(/^(..)(\d+)([A-Z]+)(\d+)$/,"$1 $2 $3 $4")}`;$("#login").style.display="none";start()};
+$("#fg").onclick=()=>{$("#f1").style.display="none";$("#f2").style.display=""};$("#bk").onclick=()=>{$("#f2").style.display="none";$("#f1").style.display=""};
+$("#sendr").onclick=()=>{const m=$("#fm").value.trim();$("#fmsg").textContent=/^\d{10}$/.test(m)?`Reset code sent to ******${m.slice(-4)}. In this demo, log in with PIN 1234.`:"Enter a valid 10-digit mobile number."};
+$("#blog").onclick=()=>location.reload();
+// map
+const LIB="https://tiles.openfreemap.org/styles/liberty",DRK="https://tiles.openfreemap.org/styles/dark";
+const map=new maplibregl.Map({container:"map",style:LIB,center:[72.88,19.08],zoom:11,pitch:55});
+map.addControl(new maplibregl.NavigationControl());
+const mk=(t,s,l)=>{const e=document.createElement("div");e.className="hm";e.style.fontSize=s+"px";e.innerHTML=(l?`<span class="lbl">${l}</span>`:"")+t;return e};
+HS.forEach(h=>new maplibregl.Marker({element:mk("🏥",20,h.n+" "+h.a)}).setLngLat([h.lng,h.lat]).addTo(map));
+const amb=new maplibregl.Marker({element:mk("🚑",34)}).setLngLat([D.pos[1],D.pos[0]]).addTo(map);
+let pm=null;const ring=(z)=>({type:"Feature",properties:{s:sev(z)},geometry:{type:"Polygon",coordinates:[Array.from({length:33},(_,i)=>{const a=i/32*6.2832,k=111.32*Math.cos(z.lat*Math.PI/180);return[z.lng+Math.cos(a)*z.r/k,z.lat+Math.sin(a)*z.r/110.57]})]}});
+const zones=()=>({type:"FeatureCollection",features:ZN.filter(z=>sev(z)>.3).map(ring)});
+const line=()=>({type:"Feature",geometry:{type:"LineString",coordinates:D.geo.length>1?D.geo:[]}});
+function layers(){map.addSource("z",{type:"geojson",data:zones()});map.addLayer({id:"z",type:"fill",source:"z",paint:{"fill-color":["step",["get","s"],"#ffd23f",.45,"#ff9a3c",.65,"#ff4d4d"],"fill-opacity":.35}});
+ const k=localStorage.ttk;if(k){map.addSource("tt",{type:"raster",tiles:[`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${k}`],tileSize:256});map.addLayer({id:"tt",type:"raster",source:"tt"})}
+ map.addSource("r",{type:"geojson",data:line()});map.addLayer({id:"rc",type:"line",source:"r",paint:{"line-color":"#0b2a4a","line-width":11}});map.addLayer({id:"r",type:"line",source:"r",paint:{"line-color":"#4aa8ff","line-width":6}})}
+map.on("style.load",layers);map.on("dragstart",()=>D.follow=false);
+const zc=()=>$("#map").classList.toggle("lowz",map.getZoom()<12.3);map.on("zoom",zc);zc();
+$("#bmap").onclick=()=>{night=!night;$("#bmap").textContent=night?"Day map":"Night map";map.setStyle(night?DRK:LIB)};
+$("#rec").onclick=()=>{D.follow=true};
+// routing
+function setRoute(geo,steps,dist0){D.geo=geo;D.cum=[0];for(let i=1;i<geo.length;i++)D.cum[i]=D.cum[i-1]+dist([geo[i-1][1],geo[i-1][0]],[geo[i][1],geo[i][0]]);D.total=D.cum.at(-1);
+ const f=D.total/(dist0||D.total||1);D.steps=steps;D.scum=[0];steps.forEach((s,i)=>D.scum[i+1]=D.scum[i]+s.distance*f);D.d=0;D.sp={};map.getSource("r")?.setData(line())}
+async function plan(to,alt){const f=[D.pos[1],D.pos[0]],t=[to[1],to[0]];
+ try{const d=await get(`https://router.project-osrm.org/route/v1/driving/${f};${t}?overview=full&geometries=geojson&steps=true&alternatives=true`.replace(f+";"+t,f+";"+t));
+  const r=(alt&&d.routes[1])||d.routes[0];if(alt&&!d.routes[1])log("No alternative route available");setRoute(r.geometry.coordinates,r.legs[0].steps,r.distance)}
+ catch(e){log("Routing service unreachable, using a straight line");const L=dist(D.pos,to);setRoute([f,t],[{name:"Direct line",distance:L,maneuver:{type:"depart"}},{name:"Destination",distance:0,maneuver:{type:"arrive"}}],L)}}
+async function go(to,ph){D.ph=ph;await plan(to);D.follow=true;ui()}
+$("#reroute").onclick=async()=>{if(dest&&["toPickup","toHosp"].includes(D.ph)){await plan(dest.p,true);log("Rerouted on an alternative road")}};
+const ARR={left:"⬅",right:"➡",straight:"⬆","slight left":"↖","slight right":"↗","sharp left":"↙","sharp right":"↘",uturn:"↶"};
+const msg=(m,n)=>{if(!m)return"";if(m.type=="arrive")return"Arrive at destination";if(m.type=="roundabout"||m.type=="rotary")return"Roundabout, take exit "+(m.exit||"")+(n?" onto "+n:"");const v=m.type=="merge"?"Merge ":m.type=="fork"?"Keep ":"Turn ";return(m.modifier&&m.modifier!="straight"?v+m.modifier:"Continue straight")+(n?" onto "+n:"")};
+function move(){let i=D.i||0;if(D.cum[i]>D.d)i=0;while(i<D.cum.length-2&&D.cum[i+1]<D.d)i++;D.i=i;const a=D.geo[i],b=D.geo[i+1]||a,s=D.cum[i+1]-D.cum[i],f=s?(D.d-D.cum[i])/s:0;
+ D.pos=[a[1]+(b[1]-a[1])*f,a[0]+(b[0]-a[0])*f];const r=Math.PI/180,y=Math.sin((b[0]-a[0])*r)*Math.cos(b[1]*r),x=Math.cos(a[1]*r)*Math.sin(b[1]*r)-Math.sin(a[1]*r)*Math.cos(b[1]*r)*Math.cos((b[0]-a[0])*r);if(a!=b)D.hd=(Math.atan2(y,x)/r+360)%360;
+ amb.setLngLat([D.pos[1],D.pos[0]]);if(D.follow)map.easeTo({center:[D.pos[1],D.pos[0]],bearing:D.hd,pitch:62,zoom:16.2,duration:480,easing:t=>t})}
+function nav(){let k=0;while(k<D.steps.length-1&&D.scum[k+1]<=D.d)k++;const cur=D.steps[k],nx=D.steps[k+1],left=Math.max(0,Math.round(D.scum[k+1]-D.d));
+ $("#road").textContent=cur?.name||"Unnamed road";$("#arr").textContent=nx?(nx.maneuver.type=="arrive"?"⚑":nx.maneuver.type.startsWith("round")?"⟳":ARR[nx.maneuver.modifier]||"⬆"):"⚑";
+ $("#td").textContent=left>=1000?(left/1000).toFixed(1)+" km":left+" m";const t=msg(nx?.maneuver,nx?.name);$("#ti").textContent=t||"Arrive";
+ const n2=D.steps[k+2];$("#then").textContent=n2?msg(n2.maneuver,n2.name):"--";
+ const rem=D.total-D.d,sp=Math.max(15,D.speed||30);$("#eta").textContent=`${Math.ceil(rem/1000/sp*60)} min · ${(rem/1000).toFixed(1)} km`;$("#spd").textContent=D.speed+" km/h";
+ for(const[th,tx]of[[300,"In 300 metres, "],[50,"Now, "]]){const key=k+"_"+th;if(left<=th&&!D.sp[key]&&(!D.sp[k+"_300"]||th==300||left<=50)){D.sp[key]=1;if(t)say(tx+t)}}}
+function trafficUI(){const z=zoneAt(D.pos,800);const e=$("#tr");if(z){e.className=sev(z)>.65?"bad":"am";e.textContent=`${sev(z)>.65?"Heavy":"Slow"} traffic: ${z.n}. Speed reduced. Tap Reroute to try another road.`;if(said!=z.n){said=z.n;say("Traffic ahead at "+z.n.replace(/\(.*\)/,""));log("Traffic alert: "+z.n)}}else{said="";e.className="ok";e.textContent="Clear on your route"}}
+function tick(){if(!["toPickup","toHosp"].includes(D.ph)||!D.geo.length)return;const z=zoneAt(D.pos);D.speed=Math.round(48*(z?1-.6*sev(z):1)*(D.clear?1.25:1));D.d=Math.min(D.total,D.d+D.speed/3.6*.5*SIM);move();nav();trafficUI();if(D.d>=D.total)arrive()}
+setInterval(tick,500);
+function arrive(){if(D.ph=="toPickup"){D.ph="atPickup";log("Arrived at pickup. Assess the patient.");say("You have arrived at the patient location")}else{D.ph="handover";log("Arrived at "+dest.n+". Hospital team receiving patient.");say("You have arrived at the hospital");setTimeout(()=>{D.ph="idle";D.geo=[];map.getSource("r")?.setData(line());dest=null;cs=null;ui();setTimeout(call,12000)},9000)}ui()}
+// dispatch flow
+function call(){if(D.ph!="idle")return;const k=Object.keys(CASE)[Math.floor(Math.random()*5)],p=PICK[Math.floor(Math.random()*PICK.length)];cs={k,p,id:"MUM-108-"+Math.floor(1000+Math.random()*9000)};D.ph="offered";log("New call from 108 dispatch: "+CASE[k][0]);say("New emergency call. "+CASE[k][0]+" at "+p[0]);if(pm)pm.remove();pm=new maplibregl.Marker({element:mk("📍",30,"Pickup")}).setLngLat([p[2],p[1]]).addTo(map);ui()}
+$("#sendr").insertAdjacentHTML("afterend","");
+function ready(h,k){const w=[];if(!h.s.includes(k))w.push("no "+SP[k].toLowerCase()+" unit");else if(h.feed){if(!h.doc)w.push("specialist off duty");if(!h.icu)w.push("ICU full");if(k=="t"&&!h.blood)w.push("low blood")}return w}
+async function recommend(){let m=HS.map(h=>dist(D.pos,[h.lat,h.lng])*1.4/1000/22*60);try{const d=await get(`https://router.project-osrm.org/table/v1/driving/${[[D.pos[1],D.pos[0]],...HS.map(h=>[h.lng,h.lat])].join(";")}?sources=0`);m=d.durations[0].slice(1).map(s=>s/60)}catch(e){log("Live ETAs unavailable, using estimates")}
+ return HS.map((h,i)=>{const w=ready(h,cs.k),e=m[i]*(peak()?1.5:1.1)*(D.rain?1.3:1);return{h,e,w,sc:e+(h.feed?h.er*.3-Math.min(h.icu,4):15)}}).sort((a,b)=>(a.w.length>0)-(b.w.length>0)||a.sc-b.sc)}
+async function toHospital(h){dest={p:[h.lat,h.lng],n:h.n+", "+h.a,h};log(`Pre-alert sent to ${h.n}: ${CASE[cs.k][0]}, patient ${cs.id}`);await go(dest.p,"toHosp");setTimeout(()=>log(h.n+": team ready"),3500)}
+async function board(){log("Patient on board. Finding the best hospital...");const r=await recommend(),t=r.find(x=>!x.w.length)||r[0];cs.rec=`${t.h.n}, ${t.h.a}: ${Math.ceil(t.e)} min, ${t.h.feed?t.h.icu+" ICU beds":"no live feed, call to confirm"}`;await toHospital(t.h)}
+function ui(){const e=$("#em"),k=cs&&CASE[cs.k],p=D.ph;$("#st").textContent={idle:"Available",offered:"Call assigned",toPickup:"En route to patient",atPickup:"At patient",toHosp:"Transporting",handover:"Handover"}[p];
+ e.innerHTML=p=="idle"?`<div class="m">No active call. Dispatch sends emergencies and pickup locations here automatically.</div><button style="margin-top:8px" id="sim">Simulate incoming call</button>`:
+ `<div style="font-size:17px;font-weight:700" class="bad">${k[0]}</div><div>${k[1]}</div><div class="row"><span class="m">Patient ID</span>${cs.id}</div><div class="row"><span class="m">Pickup</span><span>${cs.p[0]}</span></div>`+
+ (p=="offered"?`<div style="display:flex;gap:6px;margin-top:8px"><button class="ok" id="acc" style="flex:1">Accept</button><button class="bad" id="dec">Decline</button></div>`:p=="toPickup"?`<div class="am">Go to pickup</div>`:p=="atPickup"?`<button class="pri" id="brd" style="width:100%;margin-top:8px">Patient on board, find hospital</button>`:p=="toHosp"?`<div class="row"><span class="m">Destination</span><b>${dest.n}</b></div><div class="m" style="font-size:12px">${cs.rec||"Chosen manually"}</div>`:`<div class="ok">Handover in progress</div>`);
+ $("#sim")&&($("#sim").onclick=call);$("#acc")&&($("#acc").onclick=()=>{dest={p:[cs.p[1],cs.p[2]],n:cs.p[0]};log("Call accepted, heading to pickup");go(dest.p,"toPickup")});
+ $("#dec")&&($("#dec").onclick=()=>{log("Call declined, dispatch will reassign");D.ph="idle";pm?.remove();cs=null;ui();setTimeout(call,10000)});$("#brd")&&($("#brd").onclick=board);hosp();
+ if(p=="idle"||p=="offered"||p=="atPickup"){$("#td").textContent="--";$("#ti").textContent=p=="offered"?"Accept the call to start":p=="atPickup"?"Assess the patient":"Waiting for a call";$("#arr").textContent="⬆";$("#road").textContent="--";$("#then").textContent="--";$("#eta").textContent="--";$("#spd").textContent="0 km/h"}}
+function hosp(){const f=$("#flt").value,L=HS.filter(h=>!f||h.s.includes(f)).map(h=>({h,d:dist(D.pos,[h.lat,h.lng])/1000})).sort((a,b)=>a.d-b.d);
+ $("#hl").innerHTML=L.map(({h,d})=>{const w=cs?ready(h,cs.k):[],st=!h.feed?`<span class="chip">No live feed</span>`:w.length?`<span class="chip r">${w[0]}</span>`:`<span class="chip g">Ready · ${h.icu} ICU · ER ${h.er} min</span>`;
+ return`<div class="hos ${dest&&dest.h==h?"sel":""}"><div class="row"><b>${h.n}</b><span class="m">${d.toFixed(1)} km</span></div><div class="m">${h.a}</div>${[...h.s].map(c=>`<span class="chip">${SP[c]}</span>`).join("")}<div>${st}</div>${cs&&["toPickup","atPickup","toHosp"].includes(D.ph)&&D.ph!="toPickup"?`<button data-h="${h.i}" style="margin-top:6px;min-height:32px">Navigate here</button>`:""}</div>`}).join("")}
+$("#flt").onchange=hosp;$("#hl").onclick=e=>{const i=e.target.dataset.h;if(i!=null){cs.rec="";toHospital(HS[i])}};
+// controls
+$("#bgc").onclick=()=>{D.clear=!D.clear;$("#bgc").className=D.clear?"on":"";$("#bgc").textContent=D.clear?"Green corridor requested":"Request green corridor";log(D.clear?"Signal priority requested along route (simulated)":"Green corridor released")};
+$("#brain").onclick=()=>{D.rain=!D.rain;$("#brain").textContent="Monsoon: "+(D.rain?"on":"off");map.getSource("z")?.setData(zones());log(D.rain?"Monsoon flooding reported at Hindmata":"Flooding cleared")};
+$("#bvoice").onclick=()=>{D.voice=!D.voice;$("#bvoice").textContent="Voice: "+(D.voice?"on":"off");say("Voice guidance on")};
+$("#bsiren").onclick=()=>{if(siren){clearInterval(siren.t);siren.o.stop();siren=null;$("#bsiren").textContent="Siren: off";return}const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();g.gain.value=.08;o.connect(g).connect(c.destination);o.start();let u=0;siren={o,t:setInterval(()=>o.frequency.value=(u^=1)?960:700,450)};$("#bsiren").textContent="Siren: on"};
+addEventListener("offline",()=>$("#bn").style.display="block");addEventListener("online",()=>{$("#bn").style.display="none";log("Back online")});
+setInterval(()=>$("#clk").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}),1000);
+setInterval(()=>{HS.forEach(h=>{if(Math.random()<.2)Object.assign(h,bed())});map.getSource("z")?.setData(zones());hosp()},20000);
+// AI queries
+const cfg=()=>({p:localStorage.prov||"gemini",k:localStorage.aik||"",m:localStorage.aim||""});
+$("#bcfg").onclick=()=>{const c=cfg();$("#prov").value=c.p;$("#key").value=c.k;$("#model").value=c.m||(c.p=="gemini"?"gemini-flash-latest":"grok-4");$("#ttk").value=localStorage.ttk||"";$("#modal").style.display="flex"};
+$("#prov").onchange=()=>$("#model").value=$("#prov").value=="gemini"?"gemini-flash-latest":"grok-4";
+$("#svc").onclick=()=>{const t=localStorage.ttk;localStorage.prov=$("#prov").value;localStorage.aik=$("#key").value.trim();localStorage.aim=$("#model").value.trim();localStorage.ttk=$("#ttk").value.trim();$("#modal").style.display="none";if(t!=localStorage.ttk)location.reload()};
+["Shockable rhythms and next steps?","FAST stroke checklist","Safe handover checklist","Message for the patient's family"].forEach(q=>{const b=document.createElement("button");b.textContent=q;b.onclick=()=>{$("#q").value=q;ask()};$(".qs").append(b)});
+const SYS="You assist a Mumbai ambulance crew and a patient's companion. Reply in under 120 words with short plain steps. You are decision support only: defer to the crew's training, local protocols and a doctor. For life-threatening danger tell them to follow protocol and keep driving to the hospital.";
+const add=(c,t)=>{const e=document.createElement("div");e.className=c;e.textContent=t;$("#msgs").append(e);$("#msgs").scrollTop=1e9;return e};
+async function ask(){const q=$("#q").value.trim();if(!q)return;$("#q").value="";add("u","You: "+q);const c=cfg();if(!c.k)return add("m","Add your Gemini or Grok API key in Settings to get answers.");
+ const ctx=`Context: phase ${D.ph}; ${cs?CASE[cs.k][0]+", pickup "+cs.p[0]:"no active case"}; destination ${dest?dest.n:"none"}.\nQuestion: ${q}`,w=add("m","Thinking...");
+ try{let txt;if(c.p=="gemini"){const m=c.m||"gemini-flash-latest",d=await get2(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${c.k}`,{},{systemInstruction:{parts:[{text:SYS}]},contents:[{role:"user",parts:[{text:ctx}]}]});txt=d.candidates?.[0]?.content?.parts?.[0]?.text;if(!txt)throw new Error(d.error?.message||"No answer")}
+  else{const d=await get2("https://api.x.ai/v1/chat/completions",{Authorization:"Bearer "+c.k},{model:c.m||"grok-4",messages:[{role:"system",content:SYS},{role:"user",content:ctx}]});txt=d.choices?.[0]?.message?.content;if(!txt)throw new Error(d.error?.message||d.error||"No answer")}
+  w.textContent="AI: "+txt;say(txt.slice(0,200))}catch(e){w.textContent="Could not get an answer: "+e.message+". Check the key and model in Settings."}}
+async function get2(u,h,b){return(await fetch(u,{method:"POST",headers:{"Content-Type":"application/json",...h},body:JSON.stringify(b)})).json()}
+$("#ask").onclick=ask;$("#q").onkeydown=e=>{if(e.key=="Enter")ask()};
+function start(){ui();log("Shift started. Waiting for dispatch.");map.easeTo({center:[D.pos[1],D.pos[0]],zoom:13,duration:1200});setTimeout(call,5000)}
+</script></body></html>

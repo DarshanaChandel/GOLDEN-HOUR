@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Golden Hour — Hospital Emergency Dashboard</title>
+<meta name="claude:search" content="Golden Hour hospital emergency dashboard on one fixed screen with no scrolling. A buzzer sounds when an ambulance sends an emergency alert and stops when staff acknowledge it. Shows the emergency type such as suspected heart attack or road accident, how many beds and ventilators are needed, whether the hospital has them free, a simple get-ready checklist and ambulance distance and ETA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#07090c;--p:#0e1318;--p2:#141c23;--b:#222e38;--t:#e8eef2;--m:#8a9ba7;--r:#ff3b4d;--c:#22d3ee;--g:#34d399;--a:#fbbf24;--au:#d4a537;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{font-size:clamp(6px,min(1.45vh,.78vw),16px)}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--t);font:1rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#app{height:100%;display:flex;flex-direction:column;gap:.5rem;padding:.5rem}
+.panel{background:var(--p);border:1px solid var(--b);border-radius:.6rem;padding:.6rem .8rem;min-width:0}
+h3{margin:0 0 .35rem;font-size:.75rem;letter-spacing:.1em;color:var(--m);display:flex;justify-content:space-between;align-items:center}
+.top{display:flex;align-items:center;gap:.7rem;padding:.4rem .8rem}.logo{width:1.9rem;height:1.9rem;border-radius:.5rem;border:1px solid var(--au);color:var(--au);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.top b{letter-spacing:.16em;color:var(--au)}.top .s{margin-left:auto;font-size:.75rem;color:var(--m)}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:24% minmax(0,1fr) 24%;gap:.5rem}
+.col{min-height:0;display:flex;flex-direction:column;gap:.5rem;overflow:hidden}.col>.panel{flex:none}.col>.fill{flex:1;min-height:0;overflow:hidden}
+.alert{border-color:var(--r);background:#220a10;display:flex;gap:1rem;align-items:center;animation:pu 1.2s infinite}
+.alert h2{margin:0;color:var(--r);font-size:1.2rem;letter-spacing:.08em;white-space:nowrap}.af{flex:1;display:flex;gap:1.4rem;flex-wrap:wrap}.af div{font-size:.75rem;color:var(--m)}.af b{display:block;color:var(--t);font-size:1.05rem}
+@keyframes pu{0%,100%{box-shadow:0 0 0 0 #ff3b4d88}50%{box-shadow:0 0 0 .6rem #ff3b4d00}}@keyframes bl{50%{opacity:.2}}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--r);margin-right:.4rem;animation:bl .7s infinite}
+.btn{background:var(--p2);border:1px solid var(--b);color:var(--t);border-radius:.4rem;padding:.45rem .8rem;cursor:pointer;font:inherit;font-weight:700;font-size:.9rem}.btn:hover:not(:disabled){border-color:var(--c)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.go{background:#10b98126;border-color:var(--g);color:var(--g)}.no{background:#ff3b4d20;border-color:var(--r);color:#ff8791}.big{padding:.75rem 1rem;font-size:1.05rem}.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.mut{color:var(--m)}
+.bd{display:inline-block;padding:.05rem .5rem;border-radius:99px;font-size:.7rem;font-weight:700;letter-spacing:.04em;border:1px solid;white-space:nowrap}
+.b-r{color:var(--r);background:#ff3b4d1f;border-color:#ff3b4d66}.b-c{color:var(--c);background:#22d3ee18;border-color:#22d3ee55}.b-g{color:var(--g);background:#34d39918;border-color:#34d39955}.b-a{color:var(--a);background:#fbbf2418;border-color:#fbbf2455}.b-n{color:var(--m);background:#7f909c18;border-color:#7f909c44}
+.q{cursor:pointer;border:1px solid var(--b);border-radius:.5rem;padding:.4rem .55rem;background:var(--p2);margin-bottom:.35rem}.q.sel{border-color:var(--c)}.q.new{border-color:var(--r);animation:pu 1.2s infinite}
+.ck{display:flex;gap:.5rem;align-items:center;padding:.2rem 0;font-size:1rem}.ok{color:var(--g)}.fail{color:var(--r)}.unk{color:var(--a)}
+.title{font-size:1.8rem;font-weight:800;line-height:1.1;margin:.2rem 0}
+.need{border:1px solid #fbbf2477;background:#fbbf2410;border-radius:.5rem;padding:.5rem .7rem;margin:.4rem 0}.need small{color:var(--a);font-weight:700;letter-spacing:.1em;font-size:.72rem}.need b{display:block;font-size:1.5rem;line-height:1.2}.need span{font-size:.95rem}
+.bed{margin-bottom:.5rem}.bed b{font-size:1.7rem;line-height:1}.meter{display:flex;gap:2px;margin:.2rem 0}.meter i{flex:1;height:.4rem;border-radius:2px;background:var(--g)}.meter .o{background:#475569}.meter .rs{background:var(--a)}
+.rl{display:flex;justify-content:space-between;align-items:center;padding:.18rem 0;border-bottom:1px solid #18222a;font-size:.9rem}
+.feed div{padding:.15rem 0;border-bottom:1px solid #1a242c;font-size:.85rem}.feed span{color:var(--c)}
+.route{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--m);margin-top:.35rem}.rt{flex:1;height:.4rem;background:var(--b);border-radius:9px;position:relative}.rt i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .6s}.rt u{position:absolute;top:50%;width:.9rem;height:.9rem;border-radius:50%;background:var(--c);border:2px solid var(--bg);transform:translate(-50%,-50%);box-shadow:0 0 .6rem var(--c);transition:left .6s}
+.foot{display:flex;gap:.7rem;align-items:center;font-size:.75rem;color:var(--m);padding:0 .3rem}.foot button{background:none;border:1px solid var(--b);color:var(--m);border-radius:.3rem;padding:.1rem .5rem;font:inherit;cursor:pointer}
+.mo{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:9}.md{background:var(--p);border:1px solid var(--b);border-radius:.8rem;padding:1.1rem;width:28rem;max-width:94vw}.md .btn{display:block;width:100%;margin-bottom:.4rem;text-align:left}
+</style></head><body><div id="app"></div>
+<script>
+const $=q=>document.querySelector(q),KEY='goldenhour.hospital.v5';
+const T=d=>new Date(d).toLocaleTimeString('en-GB'),HM=d=>new Date(d).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),km=(a,b,c,d)=>Math.hypot((c-a)*111,(d-b)*105);
+const HOSP={lat:19.0006,lon:72.842}; /* this hospital's GPS position (demo location) */
+const SPN=['Cardiologist','Neurologist','Neurosurgeon','General Physician','Trauma Surgeon'];
+const KIND=[['icu','ICU bed'],['gen','general bed'],['vent','ventilator']];
+const TPL=[
+{cat:'Suspected heart attack',n:1,pt:'Arjun Mehra',age:58,amb:'AMB-07',pickup:'Andheri East',pos:[19.1136,72.8697],prio:'CRITICAL',cond:'Chest pain and breathlessness; patient conscious.',req:{icu:1,gen:0,vent:0,sp:'Cardiologist'}},
+{cat:'Road accident',n:2,pt:'Imran Qureshi + 1',age:34,amb:'AMB-12',pickup:'Bandra Link Road',pos:[19.0596,72.8295],prio:'CRITICAL',cond:'Head injuries after a collision; reduced responsiveness.',req:{icu:2,gen:0,vent:1,sp:'Neurosurgeon',fac:'Operation Theatre'}},
+{cat:'Suspected stroke',n:1,pt:'Sunita Rao',age:67,amb:'AMB-03',pickup:'Powai',pos:[19.1176,72.906],prio:'URGENT',cond:'Facial droop and slurred speech; onset time unknown.',req:{icu:1,gen:0,vent:0,sp:'Neurologist',fac:'CT Scan'}},
+{cat:'Breathing difficulty',n:1,pt:'Kabir Shah',age:45,amb:'AMB-09',pickup:'Ghatkopar',pos:[19.086,72.9081],prio:'URGENT',cond:'Difficulty breathing; patient conscious and talking.',req:{icu:0,gen:1,vent:0,sp:'General Physician'}}];
+const REAS=['ICU beds not available','General beds not available','Ventilator not available','Specialist not available','Other'];
+const steps=e=>['Call the '+e.req.sp,'Get the bed'+(e.bn>1?'s':'')+' ready','Get ventilator / equipment ready','Tell the Emergency Department','Team waiting at the entrance'];
+let S,M=null,AC=null;
+const beds0=()=>({icu:{t:60,o:56},gen:{t:500,o:440},vent:{t:45,o:39},sp:{Cardiologist:'Available',Neurologist:'Available',Neurosurgeon:'Busy','General Physician':'Available','Trauma Surgeon':'Available'},fac:{'Emergency Department':'Available','CT Scan':'Available','Operation Theatre':'Limited','Blood Bank':'Available'},at:Date.now()});
+const mn=d=>Math.max(1,Math.ceil(d/25*60));
+function mkE(t,id,f,mins){const d0=km(t.pos[0],t.pos[1],HOSP.lat,HOSP.lon);return{id,...t,bn:t.req.icu+t.req.gen,lat:t.pos[0]+(HOSP.lat-t.pos[0])*f,lon:t.pos[1]+(HOSP.lon-t.pos[1])*f,lat0:t.pos[0],lon0:t.pos[1],demo:1,d0,d:d0*(1-f),gpsAt:Date.now(),status:'NEW ALERT',rsv:{icu:0,gen:0,vent:0,st:null},prep:[0,0,0,0,0],created:Date.now()-mins*6e4}}
+function seed(){const a=mkE(TPL[3],'GH-1023',.6,9),b=mkE(TPL[0],'GH-1024',0,0),ago=m=>Date.now()-m*6e4,L=(m,id,x)=>S.feed.unshift({t:ago(m),m:x,id});
+a.status='PREPARING';a.prep=[1,1,0,0,0];a.rsv={icu:0,gen:1,vent:0,st:'reserved'};a.bed='GEN-441';a.le=mn(a.d);S.res.gen=1;S.list=[b,a];S.sel='GH-1023';
+L(9,a.id,'Alert received from AMB-09');L(9,a.id,'Ambulance at Ghatkopar · '+a.d0.toFixed(1)+' km away · ETA '+mn(a.d0)+' min');L(8,a.id,'Alert acknowledged; buzzer stopped');L(8,a.id,'Accepted; bed reserved; preparing');L(6,a.id,'Done: Call the General Physician');L(5,a.id,'Done: Get the bed ready');L(1,a.id,'Ambulance '+a.d.toFixed(1)+' km away · ETA '+a.le+' min');
+L(0,b.id,'Alert received from AMB-07');L(0,b.id,'Ambulance at Andheri East · '+b.d0.toFixed(1)+' km away · ETA '+mn(b.d0)+' min')}
+const fresh=()=>{S={beds:beds0(),res:{icu:0,gen:0,vent:0},list:[],sel:null,seq:1025,tpl:1,feed:[]};seed()};
+const log=(m,id)=>{S.feed.unshift({t:Date.now(),m,id});S.feed=S.feed.slice(0,40)},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.list)fresh();
+const get=id=>S.list.find(e=>e.id===id),cur=()=>get(S.sel),free=k=>S.beds[k].t-S.beds[k].o-S.res[k];
+const over=e=>['REJECTED','COMPLETED'].includes(e.status),atGate=e=>e.d<=.3,eta=e=>atGate(e)?0:mn(e.d);
+const needTxt=e=>KIND.filter(([k])=>e.req[k]>0).map(([k,l])=>e.req[k]+' '+l+(e.req[k]>1?'s':'')).join(' + ');
+/* Messages from the Ambulance dashboard: an alert, then live GPS fixes. Demo channel works between tabs of the same browser. */
+function receive(m){if(m.type==='alert'){const r=m.rec;if(get(r.id))return;const e=mkE(r,r.id,0,0);Object.assign(e,{lat:r.lat??r.pos[0],lon:r.lon??r.pos[1]});e.d0=e.d=km(e.lat,e.lon,HOSP.lat,HOSP.lon);S.list.unshift(e);log('Alert received from '+r.amb,r.id);log('Ambulance at '+r.pickup+' · '+e.d.toFixed(1)+' km away · ETA '+mn(e.d)+' min',r.id)}
+if(m.type==='gps'){const e=get(m.id);if(e){const was=atGate(e);e.lat=m.lat;e.lon=m.lon;e.d=km(m.lat,m.lon,HOSP.lat,HOSP.lon);e.gpsAt=m.ts||Date.now();if(!was&&atGate(e))log('Ambulance reached the hospital gate',e.id);else if(!atGate(e)){const t=eta(e);if(e.le==null)e.le=mn(e.d0);if(e.le-t>=2){e.le=t;log('Ambulance '+e.d.toFixed(1)+' km away · ETA '+t+' min',e.id)}}}}save();render()}
+try{new BroadcastChannel('goldenhour-emergency').onmessage=ev=>receive(ev.data)}catch(e){}
+function demo(){const t=TPL[S.tpl];S.tpl=(S.tpl+1)%4;receive({type:'alert',rec:{id:'GH-'+S.seq++,...t}})}
+setInterval(()=>S.list.forEach(e=>{if(e.demo&&!over(e)&&!atGate(e)){const f=Math.min(1,(e.d0-e.d)/e.d0+.02);receive({type:'gps',id:e.id,lat:e.lat0+(HOSP.lat-e.lat0)*f,lon:e.lon0+(HOSP.lon-e.lon0)*f,ts:Date.now()})}}),2000);
+/* Bed data: set BED_API_URL when hosting this page yourself. Expected JSON: {updatedAt, icu:{total,occupied}, general:{total,occupied}, ventilators:{total,occupied}, specialists:{"Cardiologist":"Available"|"Busy"|"Off duty"}} */
+const BED_API_URL='';
+async function pollBeds(){if(!BED_API_URL)return;try{const r=await (await fetch(BED_API_URL,{cache:'no-store'})).json(),B=S.beds;[['icu','icu'],['gen','general'],['vent','ventilators']].forEach(([k,j])=>{if(r[j]){B[k].t=r[j].total;B[k].o=cl(r[j].occupied,0,r[j].total-S.res[k])}});if(r.specialists)B.sp={...B.sp,...r.specialists};B.at=r.updatedAt?Date.parse(r.updatedAt):Date.now();S.live=true;save();render()}catch(e){S.live=false}}
+pollBeds();setInterval(pollBeds,60000);
+document.addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}});
+const unlocked=()=>AC&&AC.state==='running';
+setInterval(()=>{if(!unlocked()||!S.list.some(e=>e.status==='NEW ALERT'))return;[880,660,880].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.22);o.stop(AC.currentTime+i*.22+.16)})},1400);
+function check(e){const q=e.req,L=[],held=!!e.rsv.st,add=(l,s,m,h)=>L.push({l,s,m,h});
+KIND.forEach(([k,l])=>{const n=q[k];if(!n)return;const a=free(k),nm=l[0].toUpperCase()+l.slice(1)+'s';held?add(nm,'ok','reserved'):add(nm,a>=n?'ok':'fail','need '+n+' · '+a+' free',1)});
+if(q.fac){const f=S.beds.fac[q.fac];add(q.fac,f==='Available'?'ok':f==='Limited'?'unk':'fail',f.toLowerCase())}
+const s=S.beds.sp[q.sp];add(q.sp,s==='Available'?'ok':s==='Busy'?'unk':'fail',s==='Available'?'available':s==='Busy'?'busy — please verify':'off duty');
+const f=L.some(x=>x.s==='fail'),u=L.some(x=>x.s==='unk');return{L,block:L.some(x=>x.h&&x.s==='fail'),o:f?'NOT AVAILABLE':u?'PLEASE VERIFY':'ALL AVAILABLE',cls:f?'r':u?'a':'g'}}
+const SC={'NEW ALERT':'r','AWAITING DECISION':'a','ACCEPTED':'g','PREPARING':'c','READY FOR ARRIVAL':'g','ARRIVED':'c','COMPLETED':'n','REJECTED':'r'},SN={'AWAITING DECISION':'REVIEWING','REJECTED':'DECLINED'};
+const bd=(t,c)=>`<span class="bd b-${c}">${esc(t)}</span>`,sb=s=>bd(SN[s]||s,SC[s]);
+const A={open(id){S.sel=id},
+ack(id){const e=get(id);S.sel=id;if(e.status==='NEW ALERT'){e.status='AWAITING DECISION';log('Alert acknowledged; buzzer stopped',id)}},
+acc(){const e=cur();if(check(e).block)return;const ids=[];KIND.forEach(([k])=>{const n=e.req[k];if(n){const st=S.beds[k].o+S.res[k]+1,P={icu:'ICU-',gen:'GEN-',vent:'VENT-'}[k];for(let i=0;i<n;i++)ids.push(P+(st+i));S.res[k]+=n;e.rsv[k]=n}});e.rsv.st='reserved';e.bed=ids.join(', ');e.status='ACCEPTED';log('Accepted; '+ids.join(', ')+' reserved; preparing',e.id)},
+orej(){M={id:S.sel}},close(){M=null},rej(v){const e=get(M.id);e.status='REJECTED';log('Declined: '+REAS[+v]+'. Dispatcher informed.',e.id);M=null},
+tick(i){const e=cur();if(!['ACCEPTED','PREPARING'].includes(e.status))return;e.prep[i]=e.prep[i]?0:1;if(e.prep[i])log('Done: '+steps(e)[i],e.id);if(e.status==='ACCEPTED'&&e.prep.some(x=>x))e.status='PREPARING'},
+next(){const e=cur(),B=S.beds;if(['ACCEPTED','PREPARING'].includes(e.status)&&e.prep.every(x=>x)){e.status='READY FOR ARRIVAL';log('Hospital ready for arrival',e.id)}
+else if(e.status==='READY FOR ARRIVAL'&&atGate(e)){e.status='ARRIVED';log('Patient arrived',e.id)}
+else if(e.status==='ARRIVED'){KIND.forEach(([k])=>{S.res[k]=Math.max(0,S.res[k]-e.rsv[k]);B[k].o=Math.min(B[k].t,B[k].o+e.rsv[k])});e.rsv.st='occupied';e.status='COMPLETED';log('Patient handed over; beds now occupied',e.id)}},
+demo,reset(){fresh();M=null}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v);save();render()});
+const btn=(a,v,t,c='',x='')=>`<button class="btn ${c}" data-a="${a}" data-v="${v??''}" ${x}>${t}</button>`;
+const rows=L=>L.map(x=>`<div class="ck ${x.s}"><b>${x.s==='ok'?'✓':x.s==='fail'?'✕':'?'}</b><span style="color:var(--t)">${esc(x.l)}</span><span style="margin-left:auto">${esc(x.m)}</span></div>`).join('');
+function render(){const e=cur(),n=S.list.find(x=>x.status==='NEW ALERT'),B=S.beds;
+const top=`<div class="panel top"><div class=logo>GH</div><b>GOLDEN HOUR</b><span class=s>${S.live?'BED DATA: LIVE FEED':'BED DATA: DEMO SNAPSHOT — LIVE FEED NOT CONNECTED'} · LAST REPORTED ${HM(B.at)}</span></div>`;
+const ban=n?`<div class="panel alert"><h2><span class=dot></span>EMERGENCY INCOMING</h2><div class=af>${[['Emergency',n.cat],['Patients',n.n],['Needs',needTxt(n)],['ETA',eta(n)+' min']].map(x=>`<div>${x[0]}<b>${esc(x[1])}</b></div>`).join('')}</div>${btn('ack',n.id,'ACKNOWLEDGE &amp; REVIEW','no big')}</div>`:'';
+const act=S.list.filter(x=>!over(x)).sort((a,b)=>(b.status==='NEW ALERT')-(a.status==='NEW ALERT')||b.created-a.created),shown=act.slice(0,4);
+const left=`<div class=panel><h3>ACTIVE EMERGENCIES <span>${act.length}</span></h3>${shown.map(x=>`<div class="q ${x.id===S.sel?'sel':''} ${x.status==='NEW ALERT'?'new':''}" data-a=open data-v=${x.id}><div class=row><b>${esc(x.cat)}</b>${sb(x.status)}</div><div class="row mut" style="font-size:.85rem"><span>${x.n} patient${x.n>1?'s':''} · needs ${esc(needTxt(x))}</span><span class=mono>${eta(x)} min</span></div></div>`).join('')||'<div class=mut>No emergencies. Waiting for ambulance alerts.</div>'}${act.length>4?`<div class=mut style="font-size:.8rem">+${act.length-4} more</div>`:''}</div>
+<div class="panel fill"><h3>LIVE AMBULANCE ACTIVITY <span class=mono>${S.sel||''}</span></h3><div class=feed>${S.feed.filter(f=>!S.sel||f.id===S.sel).slice(0,7).map(f=>`<div><span class=mono>${T(f.t)}</span> ${esc(f.m)}</div>`).join('')||'<span class=mut>Select an emergency.</span>'}</div></div>`;
+let mid='<div class="panel fill"><div class=mut>Select an emergency from the left.</div></div>';
+if(e){const c=check(e),dec=['NEW ALERT','AWAITING DECISION'].includes(e.status),prep=['ACCEPTED','PREPARING','READY FOR ARRIVAL','ARRIVED','COMPLETED'].includes(e.status),pr=cl((1-e.d/e.d0)*100,0,100);
+const lab=e.status==='READY FOR ARRIVAL'?(atGate(e)?'PATIENT HAS ARRIVED':'WAITING FOR AMBULANCE'):e.status==='ARRIVED'?'PATIENT HANDED OVER':'HOSPITAL IS READY',en=e.status==='ARRIVED'||(e.status==='READY FOR ARRIVAL'&&atGate(e))||(['ACCEPTED','PREPARING'].includes(e.status)&&e.prep.every(x=>x));
+mid=`<div class=panel><div class=row><span class="mono mut">${e.id} · ${e.amb}</span><span>${sb(e.status)} ${bd(e.prio,e.prio==='CRITICAL'?'r':'a')}</span></div><div class=title>${esc(e.cat)}</div><div style="font-weight:600">${e.n} patient${e.n>1?'s':''} · ${esc(e.pt)}, ${e.age} yrs</div>
+<div class=need><small>NEEDS</small><b>${esc(needTxt(e))}</b><span>${esc(e.req.sp)}${e.req.fac?' · '+esc(e.req.fac):''}</span></div><div class=mut>Crew report: ${esc(e.cond)}</div></div>
+${dec?`<div class=panel style="border-color:var(--${c.cls})"><h3>DO WE HAVE IT? <span class="bd b-${c.cls}">${c.o}</span></h3>${rows(c.L)}<div class=row style="margin-top:.5rem;gap:.6rem">${btn('acc','','ACCEPT &amp; START PREPARING','go big','style="flex:2" '+(c.block?'disabled':''))}${btn('orej','','CANNOT TAKE','no big','style="flex:1"')}</div></div>`:''}
+${prep?`<div class=panel><h3>GET THE HOSPITAL READY <span>${e.prep.filter(x=>x).length} OF 5 DONE</span></h3><div class=ok style="font-weight:700;margin-bottom:.2rem">Reserved: ${esc(e.bed||'—')}</div>${steps(e).map((p,i)=>`<label class=ck style="cursor:pointer"><input type=checkbox ${e.prep[i]?'checked':''} ${['ACCEPTED','PREPARING'].includes(e.status)?'':'disabled'} data-a=tick data-v=${i}> <span class="${e.prep[i]?'ok':''}">${esc(p)}</span></label>`).join('')}${e.status==='COMPLETED'?`<div class=ok style="margin-top:.4rem;font-weight:700">✓ DONE</div>`:`<div style="margin-top:.5rem">${btn('next','',lab,'go big','style="width:100%" '+(en?'':'disabled'))}</div>`}</div>`:''}
+${e.status==='REJECTED'?`<div class=panel style="border-color:var(--r)"><b style="color:var(--r)">DECLINED.</b> The dispatcher has been informed. No other hospital is assigned automatically.</div>`:''}
+<div class=panel><h3>AMBULANCE ${e.amb} <span>${over(e)?'':'GPS '+Math.max(0,Math.round((Date.now()-e.gpsAt)/1000))+'s AGO'}</span></h3><div class=row><span><b class=mono style="font-size:1.4rem">${atGate(e)?'AT GATE':eta(e)+' min'}</b> <span class=mut>to arrive</span></span><span class=mono>${e.d.toFixed(1)} km away</span></div><div class=route><span>${esc(e.pickup)}</span><div class=rt><i style="width:${pr}%"></i><u style="left:${pr}%"></u></div><span>HOSPITAL</span></div></div>`}
+const bar=(k,l)=>{const r=B[k],rs=S.res[k],f=free(k),cnt=Math.min(r.t,40),oc=Math.round(r.o/r.t*cnt),qc=Math.round((r.o+rs)/r.t*cnt);return`<div class=bed><div class=row><span>${l}</span><b class=mono style="color:var(--${f>0?'g':'r'})">${f} free</b></div><div class=meter>${Array.from({length:cnt},(_,i)=>`<i class="${i<oc?'o':i<qc?'rs':''}"></i>`).join('')}</div><div class=mut style="font-size:.75rem">${r.t} total · ${rs} reserved</div></div>`};
+const chip=v=>bd(v,v==='Available'?'g':v==='Busy'||v==='Limited'?'a':'r');
+const right=`<div class=panel><h3>BEDS &amp; VENTILATORS</h3>${bar('icu','ICU beds')}${bar('gen','General beds')}${bar('vent','Ventilators')}</div><div class=panel><h3>FACILITIES</h3>${Object.entries(B.fac).map(([k,v])=>`<div class=rl><span>${k}</span>${chip(v)}</div>`).join('')}</div><div class="panel fill"><h3>SPECIALISTS</h3>${SPN.map(s=>`<div class=rl><span>${s}</span>${chip(B.sp[s])}</div>`).join('')}</div>`;
+const modal=M?`<div class=mo><div class=md><h3 style="color:var(--r);font-size:.9rem">WHY CAN WE NOT TAKE THIS PATIENT? — ${M.id}</h3>${REAS.map((r,i)=>btn('rej',i,r,'no')).join('')}${btn('close','','Cancel')}</div></div>`:'';
+const foot=`<div class=foot><span>Demo tools (Ambulance dashboard not built yet):</span><button data-a=demo>Send demo ambulance alert</button><button data-a=reset>Reset</button>${unlocked()?'':'<span>· Click anywhere once to enable the alert sound.</span>'}</div>`;
+$('#app').innerHTML=top+ban+`<div class=main><div class=col>${left}</div><div class=col>${mid}</div><div class=col>${right}</div></div>`+foot+modal}
+setInterval(()=>{if(!M)render()},1000);render();
+</script></body></html>
