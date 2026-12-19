@@ -156,7 +156,9 @@ Golden Hour provides three dedicated interfaces, each designed around the respon
 
 ### 🚑 AMBULANCE COMMAND DASHBOARD
 
-<img src="docs/assets/ambulance.jpg" width="100%" alt="Golden Hour Ambulance Dashboard"/>
+<p align="center">
+  <img src="./GOLDEN%20HOUR/ambulance.jpeg" alt="Golden Hour Ambulance Dashboard" width="100%" />
+</p>
 
 **Field Operations | Emergency Assignments | Navigation**
 
@@ -175,7 +177,9 @@ The ambulance dashboard acts as the field-operation interface.
 
 ### 🏥 HOSPITAL COMMAND DASHBOARD
 
-<img src="docs/assets/hospital.png" width="100%" alt="Golden Hour Hospital Dashboard"/>
+<p align="center">
+  <img src="./GOLDEN%20HOUR/hospital.png" alt="Golden Hour Hospital Dashboard" width="100%" />
+</p>
 
 **Hospital Readiness | Resource Verification | Emergency Acceptance**
 
@@ -195,7 +199,9 @@ The hospital dashboard acts as the receiving hospital's emergency control centre
 
 ### 👨‍👩‍👧 FAMILY TRACKING DASHBOARD
 
-<img src="docs/assets/family.png" width="100%" alt="Golden Hour Family Dashboard"/>
+<p align="center">
+  <img src="./GOLDEN%20HOUR/family.png" alt="Golden Hour Family Dashboard" width="100%" />
+</p>
 
 **Emergency Visibility | Ambulance Tracking | Family Updates**
 
