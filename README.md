@@ -230,6 +230,9 @@ Each emergency receives a unique identifier, such as `GH-1024`.
 
 All three dashboards interact with the same emergency information.
 
+<p align="center">
+  <img src="./GOLDEN%20HOUR/mermaid-diagram.png" alt="Golden Hour Ambulance Dashboard" width="100%" />
+</p>
 ```mermaid
 flowchart TD
     A[Family / Patient] --> B[Emergency Registration]
