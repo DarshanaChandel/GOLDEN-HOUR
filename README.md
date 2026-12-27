@@ -673,10 +673,10 @@ Please avoid committing real patient data, credentials, API keys or other sensit
 
 **Built with the goal of making emergency coordination more informed, connected and reliable.**
 
-Darshana Chandel - Research & Dev
-Nihar Chaudhari - Research & Dev
-Prab Singh - Research & Dev
-Om Choubey - Research & Dev
+1)Darshana Chandel - Research & Dev
+2)Nihar Chaudhari - Research & Dev
+3)Prab Singh - Research & Dev
+4)Om Choubey - Research & Dev
 
 </div>
 
