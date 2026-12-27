@@ -673,7 +673,10 @@ Please avoid committing real patient data, credentials, API keys or other sensit
 
 **Built with the goal of making emergency coordination more informed, connected and reliable.**
 
-Add team member names, roles and GitHub profiles here.
+Darshana Chandel - Research & Dev
+Nihar Chaudhari - Research & Dev
+Prab Singh - Research & Dev
+Om Choubey - Research & Dev
 
 </div>
 
